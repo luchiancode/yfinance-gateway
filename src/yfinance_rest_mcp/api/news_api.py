@@ -1,10 +1,9 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Query
+from fastapi import APIRouter, Query
 
 from .models.news_models import Article
 from ..service.news_service import (
-    related_news as _related_news,
     search_news_by_ticker as _search_news_by_ticker,
     search_news as _search_news,
     search_news_by_keywords as _search_news_by_keywords,
@@ -53,19 +52,6 @@ def get_stored_news(
     limit: Annotated[int_range(), Query(description="Maximum number of articles")] = 100,
 ) -> list[Article]:
     return _stored_news(store, offset=offset, limit=limit)
-
-
-@router.post(
-    "/news/related",
-    summary="Get related news articles",
-    description="Embeds the given query and returns stored articles ordered by semantic similarity. "
-)
-def get_related_news(
-    store: StoreDep,
-    query: Annotated[string(max_length=10_000), Body(embed=True, description="Query to find related articles")],
-    limit: Annotated[int_range(), Query(description="Maximum number of articles")] = 10,
-) -> list[Article]:
-    return _related_news(query, store, limit=limit)
 
 
 # Does not work

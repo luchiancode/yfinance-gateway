@@ -1,7 +1,7 @@
 import os
 
 from dotenv import load_dotenv
-from sqlalchemy import Engine, URL, text
+from sqlalchemy import Engine, URL
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import SQLModel, create_engine
 
@@ -43,8 +43,6 @@ def create_store() -> PostgresStore | None:
     engine = create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 5})
     
     try:
-        with engine.begin() as connection:
-            connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         SQLModel.metadata.create_all(
             engine,
             tables=[

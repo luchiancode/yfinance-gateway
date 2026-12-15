@@ -1,13 +1,10 @@
 from ..api.models.news_models import Article
-from ..db.news_repository import related_articles, save_articles, stored_articles
+from ..db.news_repository import save_articles, stored_articles
 from ..db.storage import PostgresStore
-from ..embedder_adapter.openai_compatible_embedder import OpenAICompatibleEmbedder
 from ..sources.search_news_source import SearchNewsSource
 from ..sources.ticker_news_source import TickerNewsSource
-from ..reranker_adapter.reranker import Reranker
 
 __all__ = [
-    "related_news",
     "search_news_by_ticker",
     "search_news",
     "search_news_by_keywords",
@@ -62,29 +59,3 @@ def stored_news(
     return [
         Article(**row.model_dump()) for row in stored_articles(store, offset, limit)
     ]
-
-
-def related_news(
-    text: str, store: PostgresStore | None, limit: int = 10,
-) -> list[Article]:
-    embedder = OpenAICompatibleEmbedder.get()
-    if store is None or not embedder.enabled:
-        return []
-
-    [embedding] = embedder.embed([text])
-
-    reranker = Reranker()
-    candidate_limit = min(500, max(50, limit * 5)) if reranker.enabled else limit
-    
-    articles = [
-        Article(**row.model_dump())
-        for row in related_articles(
-            store, embedding, embedder.model, candidate_limit,
-        )
-    ]
-
-    if not reranker.enabled or not articles:
-        return articles
-    
-    documents = ["\n".join(filter(None, [article.title, article.content])) for article in articles]
-    return [articles[index] for index in reranker.rerank(text, documents, limit)]
