@@ -15,10 +15,10 @@ class TickerNotFoundError(LookupError):
 class QuoteSource(Source[Quote]):
     def __init__(
         self,
-        symbol: str, store: PostgresStore | None, *,
+        ticker: str, store: PostgresStore | None, *,
         since: datetime,
     ) -> None:
-        self.symbol = symbol
+        self.ticker = ticker
         self.store = store
         self.since = since
 
@@ -26,7 +26,7 @@ class QuoteSource(Source[Quote]):
         if self.store is None:
             return None
 
-        row = get_quote(self.store, self.symbol, since=self.since)
+        row = get_quote(self.store, self.ticker, since=self.since)
 
         if row is None:
             return None
@@ -34,16 +34,16 @@ class QuoteSource(Source[Quote]):
         return Quote(**row.model_dump(exclude={"id", "recorded_at"}))
 
     def get_from_yfinance(self) -> Quote:
-        info = yf.Ticker(self.symbol).info
+        info = yf.Ticker(self.ticker).info
 
         if not info or not info.get("symbol"):
-            raise TickerNotFoundError(self.symbol)
+            raise TickerNotFoundError(self.ticker)
 
         price = info.get("regularMarketPrice") or info.get("currentPrice")
         price_timestamp = info.get("regularMarketTime") if price is not None else None
 
         return Quote(
-            symbol=self.symbol,
+            symbol=self.ticker,
             name=info.get("longName") or info.get("shortName"),
             exchange=info.get("fullExchangeName") or info.get("exchange"),
             currency=info.get("currency"),

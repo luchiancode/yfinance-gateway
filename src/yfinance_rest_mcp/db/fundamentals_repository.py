@@ -52,11 +52,11 @@ def get_instruments_page(
     return list(rows), total
 
 
-def get_quote(store: PostgresStore, symbol: str, since: datetime) -> QuoteSnapshot | None:
+def get_quote(store: PostgresStore, ticker: str, since: datetime) -> QuoteSnapshot | None:
     with Session(store.engine) as session:
         return session.exec(
             select(QuoteSnapshot)
-            .where(QuoteSnapshot.symbol == symbol, QuoteSnapshot.recorded_at >= since)
+            .where(QuoteSnapshot.symbol == ticker, QuoteSnapshot.recorded_at >= since)
             .order_by(QuoteSnapshot.id.desc())
             .limit(1)
         ).first()
@@ -68,11 +68,11 @@ def save_quote(store: PostgresStore, record: Quote) -> None:
         session.commit()
 
 
-def get_ratio(store: PostgresStore, symbol: str, since: datetime) -> RatioSnapshot | None:
+def get_ratio(store: PostgresStore, ticker: str, since: datetime) -> RatioSnapshot | None:
     with Session(store.engine) as session:
         return session.exec(
             select(RatioSnapshot)
-            .where(RatioSnapshot.symbol == symbol, RatioSnapshot.recorded_at >= since)
+            .where(RatioSnapshot.symbol == ticker, RatioSnapshot.recorded_at >= since)
             .order_by(RatioSnapshot.id.desc())
             .limit(1)
         ).first()

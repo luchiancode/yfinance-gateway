@@ -38,10 +38,10 @@ def get_instruments(
 
 
 def get_quote(
-    symbol: str, store: PostgresStore | None = None,
+    ticker: str, store: PostgresStore | None = None,
 ) -> Quote:
     now = datetime.now(UTC)
-    source: Source[Quote] = QuoteSource(symbol, store, since=now - SNAPSHOT_TTL)
+    source: Source[Quote] = QuoteSource(ticker, store, since=now - SNAPSHOT_TTL)
     result = source.get_from_db()
 
     if result is not None:
@@ -56,16 +56,16 @@ def get_quote(
 
 
 def get_quotes(
-    symbols: list[str], store: PostgresStore | None = None,
+    tickers: list[str], store: PostgresStore | None = None,
 ) -> dict[str, Quote]:
-    return {symbol: get_quote(symbol, store) for symbol in symbols}
+    return {ticker: get_quote(ticker, store) for ticker in tickers}
 
 
 def get_ratios(
-    symbol: str, store: PostgresStore | None = None,
+    ticker: str, store: PostgresStore | None = None,
 ) -> Ratios:
     now = datetime.now(UTC)
-    source: Source[Ratios] = RatiosSource(symbol, store, since=now - SNAPSHOT_TTL)
+    source: Source[Ratios] = RatiosSource(ticker, store, since=now - SNAPSHOT_TTL)
     result = source.get_from_db()
 
     if result is not None:

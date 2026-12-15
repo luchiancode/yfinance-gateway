@@ -4,13 +4,13 @@ from ..api.models.decisions_models import Sentiment, SentimentDecision
 from ..decision_model_adapter.typesafe_decider import TypeSafeDecider
 
 
-def get_sentiment(symbol: str, text: str) -> SentimentDecision | None:
+def get_sentiment(ticker: str, text: str) -> SentimentDecision | None:
     decider = TypeSafeDecider.get()
     response = decider.decide(
-        {"ticker": symbol, "information": text},
+        {"ticker": ticker, "information": text},
         {
             "sentiment": Choice(
-                instructions=f"Is this information positive, negative, or neutral for {symbol}?",
+                instructions=f"Is this information positive, negative, or neutral for {ticker}?",
                 criteria={
                     "POSITIVE": "The information is likely to benefit the ticker's price or business.",
                     "NEUTRAL": "The information is mixed, minor, or has no clear impact on the ticker.",
@@ -18,7 +18,7 @@ def get_sentiment(symbol: str, text: str) -> SentimentDecision | None:
                 },
             ),
             "impact": Score(
-                instructions=f"Rate the item expected impact on {symbol}, from -10 (very negative) to 10 (very positive).",
+                instructions=f"Rate the item expected impact on {ticker}, from -10 (very negative) to 10 (very positive).",
                 criteria=["-10", "-5", "0", "5", "10"]
             ),
         },
@@ -31,7 +31,7 @@ def get_sentiment(symbol: str, text: str) -> SentimentDecision | None:
     impact = response.scores.get("impact")
 
     return SentimentDecision(
-        symbol=symbol,
+        ticker=ticker,
         sentiment=Sentiment(sentiment.choice.upper()),
         score=impact.score if impact is not None else None,
         confidence=sentiment.confidence,

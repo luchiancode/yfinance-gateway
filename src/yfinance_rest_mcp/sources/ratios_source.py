@@ -12,27 +12,27 @@ from .source import Source
 class RatiosSource(Source[Ratios]):
     def __init__(
         self,
-        symbol: str, store: PostgresStore | None, *,
+        ticker: str, store: PostgresStore | None, *,
         since: datetime,
     ) -> None:
-        self.symbol = symbol
+        self.ticker = ticker
         self.store = store
         self.since = since
 
 
     def get_from_yfinance(self) -> Ratios:
-        info = yf.Ticker(self.symbol).info
+        info = yf.Ticker(self.ticker).info
 
         if not info or not info.get("symbol"):
-            raise TickerNotFoundError(self.symbol)
+            raise TickerNotFoundError(self.ticker)
 
-        return Ratios.model_validate({**info, "symbol": self.symbol})
+        return Ratios.model_validate({**info, "symbol": self.ticker})
 
     def get_from_db(self) -> Ratios | None:
         if self.store is None:
             return None
 
-        row = get_ratio(self.store, self.symbol, since=self.since)
+        row = get_ratio(self.store, self.ticker, since=self.since)
 
         if row is None:
             return None

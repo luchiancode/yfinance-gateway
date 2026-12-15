@@ -10,7 +10,7 @@ class Sentiment(StrEnum):
 
 
 class SentimentDecision(BaseModel):
-    symbol: str
+    ticker: str
     sentiment: Sentiment
     score: float | None = None
     confidence: float

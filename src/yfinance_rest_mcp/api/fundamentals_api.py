@@ -9,7 +9,7 @@ from ..service.fundamentals_service import (
     get_quotes as _get_quotes,
     get_ratios as _get_ratios,
 )
-from .validation import TickerSymbol, int_range, list_of
+from .validation import Ticker, int_range, list_of
 from .deps import StoreDep
 
 router = APIRouter()
@@ -19,31 +19,31 @@ router = APIRouter()
     "/quotes",
     summary="Get quotes for multiple tickers",
     description=(
-        "Accepts a JSON array of ticker symbols. Returns the latest available regular-market "
+        "Accepts a JSON array of tickers. Returns the latest available regular-market "
     ),
 )
 def get_quotes(
-    symbols: Annotated[
-        list_of(TickerSymbol, max_length=20),
-        Body(description="Ticker symbols", examples=[["MSFT", "AAPL", "GOOG"]]),
+    tickers: Annotated[
+        list_of(Ticker, max_length=20),
+        Body(description="Tickers", examples=[["MSFT", "AAPL", "GOOG"]]),
     ],
     store: StoreDep,
 ) -> dict[str, Quote]:
-    symbol_list = list(dict.fromkeys(symbol.upper() for symbol in symbols))
+    ticker_list = list(dict.fromkeys(ticker.upper() for ticker in tickers))
     try:
-        return _get_quotes(symbol_list, store)
+        return _get_quotes(ticker_list, store)
     except TickerNotFoundError as exc:
         raise HTTPException(status_code=404, detail=f"No data found for ticker {exc}.") from exc
 
 
 @router.get(
-    "/ratios/{symbol}",
+    "/ratios/{ticker}",
     summary="Get financial ratios for a ticker",
-    description="Returns valuation, liquidity, leverage and profitability ratios for a ticker symbol.",
+    description="Returns valuation, liquidity, leverage and profitability ratios for a ticker.",
 )
-def get_ratios(symbol: TickerSymbol, store: StoreDep) -> Ratios:
+def get_ratios(ticker: Ticker, store: StoreDep) -> Ratios:
     try:
-        return _get_ratios(symbol.upper(), store)
+        return _get_ratios(ticker.upper(), store)
     except TickerNotFoundError as exc:
         raise HTTPException(status_code=404, detail=f"No data found for ticker {exc}.") from exc
 

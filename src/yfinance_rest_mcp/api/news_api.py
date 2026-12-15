@@ -10,7 +10,7 @@ from ..service.news_service import (
     search_news_by_keywords as _search_news_by_keywords,
     stored_news as _stored_news,
 )
-from .validation import TickerSymbol, int_range, list_of, string
+from .validation import Ticker, int_range, list_of, string
 from .deps import StoreDep
 
 router = APIRouter()
@@ -70,13 +70,13 @@ def get_related_news(
 
 # Does not work
 @router.get(
-    "/tickers/{symbol}/news",
+    "/tickers/{ticker}/news",
     summary="Get news articles for a ticker",
-    description="Returns the latest news articles for a ticker symbol.",
+    description="Returns the latest news articles for a ticker.",
 )
 def search_news_by_ticker(
-    symbol: TickerSymbol,
+    ticker: Ticker,
     store: StoreDep,
     limit: Annotated[int_range(), Query(description="Maximum number of articles")] = 10,
 ) -> list[Article]:
-    return _search_news_by_ticker(symbol.upper(), limit=limit, store=store)
+    return _search_news_by_ticker(ticker.upper(), limit=limit, store=store)

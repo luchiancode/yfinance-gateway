@@ -27,10 +27,10 @@ def search_news(
 
 
 def search_news_by_ticker(
-    symbol: str, limit: int = 10,
+    ticker: str, limit: int = 10,
     store: PostgresStore | None = None,
 ) -> list[Article]:
-    articles = TickerNewsSource(symbol, limit).get_from_yfinance()
+    articles = TickerNewsSource(ticker, limit).get_from_yfinance()
 
     if store is not None:
         save_articles(store, articles)

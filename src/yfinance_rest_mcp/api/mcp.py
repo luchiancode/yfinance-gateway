@@ -20,7 +20,7 @@ from ..service.news_service import (
     search_news_by_keywords as _search_news_by_keywords,
 )
 from ..db.storage import PostgresStore, create_store
-from .validation import TickerSymbol, int_range, list_of, string
+from .validation import Ticker, int_range, list_of, string
 
 
 @dataclass
@@ -60,7 +60,7 @@ def handle_errors[**P, R](tool: Callable[P, Awaitable[R]]) -> Callable[P, Awaita
 
 @server.tool(
     description=(
-        "Get the latest regular-market quotes for 1–20 ticker symbols. "
+        "Get the latest regular-market quotes for 1–20 tickers. "
         "Returns a symbol-keyed object of quotes with fields: symbol, name, "
         "exchange, currency, marketCap, fiftyDayAverage, twoHundredDayAverage. "
         "day market: price, time, change, changePercent, volume, dayLow, "
@@ -71,13 +71,13 @@ def handle_errors[**P, R](tool: Callable[P, Awaitable[R]]) -> Callable[P, Awaita
 )
 @handle_errors
 async def get_quotes(
-    symbols: Annotated[list_of(TickerSymbol, max_length=20), Field(description="Ticker symbols")],
+    tickers: Annotated[list_of(Ticker, max_length=20), Field(description="Tickers")],
     ctx: Context[MCPState, None],
 ) -> dict[str, Quote]:
-    symbol_list = list(dict.fromkeys(symbol.upper() for symbol in symbols))
+    ticker_list = list(dict.fromkeys(ticker.upper() for ticker in tickers))
     store = ctx.request_context.lifespan_context.store
     try:
-        return await run_in_threadpool(_get_quotes, symbol_list, store)
+        return await run_in_threadpool(_get_quotes, ticker_list, store)
     except TickerNotFoundError as exc:
         raise ToolError(f"No data found for ticker {exc}.") from exc
 
@@ -120,7 +120,7 @@ async def search_news_by_keywords(
 
 @server.tool(
     description=(
-        "Get the latest news articles for a ticker symbol. "
+        "Get the latest news articles for a ticker. "
         "Returns a list of articles with id, title, "
         "url, image, publishedAt, and source."
     ),
@@ -128,12 +128,12 @@ async def search_news_by_keywords(
 )
 @handle_errors
 async def search_news_by_ticker(
-    symbol: TickerSymbol,
+    ticker: Ticker,
     ctx: Context[MCPState, None],
     limit: Annotated[int_range(), Field(description="Maximum number of articles")] = 10,
 ) -> list[Article]:
     store = ctx.request_context.lifespan_context.store
-    return await run_in_threadpool(_search_news_by_ticker, symbol.upper(), limit=limit, store=store)
+    return await run_in_threadpool(_search_news_by_ticker, ticker.upper(), limit=limit, store=store)
 
 
 def main() -> None:

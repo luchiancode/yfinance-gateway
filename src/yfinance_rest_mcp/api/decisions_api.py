@@ -4,7 +4,7 @@ from fastapi import APIRouter, Body, HTTPException
 
 from .models.decisions_models import SentimentDecision
 from ..service.decisions_service import get_sentiment as _get_sentiment
-from .validation import TickerSymbol, string
+from .validation import Ticker, string
 
 router = APIRouter()
 
@@ -15,7 +15,7 @@ router = APIRouter()
     description="Decides whether a news text is positive, neutral or negative for a ticker.",
 )
 def decide_sentiment(
-    ticker: Annotated[TickerSymbol, Body(description="Ticker symbol")],
+    ticker: Annotated[Ticker, Body(description="Ticker")],
     text: Annotated[string(max_length=10_000), Body(description="News text to evaluate")],
 ) -> SentimentDecision:
     result = _get_sentiment(ticker.upper(), text)

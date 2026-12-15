@@ -4,7 +4,7 @@ from pydantic import Field, StringConstraints
 
 T = TypeVar("T")
 
-TickerSymbol = Annotated[str, StringConstraints(
+Ticker = Annotated[str, StringConstraints(
     strip_whitespace=True, min_length=1, max_length=500, pattern=r"^[A-Za-z0-9.^=_&+-]+$",
 )]
 
