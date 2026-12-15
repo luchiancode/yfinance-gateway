@@ -10,6 +10,7 @@ from yfinance.exceptions import YFRateLimitError
 
 from .api.fundamentals_api import router as fundamentals_router
 from .api.handlers import persistence_error_handler, rate_limit_handler, upstream_error_handler
+from .api.mcp import mcp_app, server as mcp_server
 from .api.news_api import router as news_router
 from .db.storage import create_store
 
@@ -19,20 +20,22 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     store = await run_in_threadpool(create_store)
     app.state.store = store
     try:
-        yield
+        async with mcp_server.session_manager.run():
+            yield
     finally:
         if store is not None:
             await run_in_threadpool(store.close)
 
 
 app = FastAPI(
-    title="yfinance-rest-mcp",
-    description="An HTTP API for accessing yfinance data.",
+    title="yfinance-gateway",
+    description="An HTTP API and MCP server serving yfinance data.",
     lifespan=lifespan,
 )
 
 app.include_router(fundamentals_router)
 app.include_router(news_router)
+app.mount("/mcp", mcp_app)
 
 app.add_exception_handler(YFRateLimitError, rate_limit_handler)
 app.add_exception_handler(SQLAlchemyError, persistence_error_handler)
@@ -40,4 +43,4 @@ app.add_exception_handler(Exception, upstream_error_handler)
 
 
 def main() -> None:
-    uvicorn.run("yfinance_rest_mcp.app:app", host="127.0.0.1", port=5001)
+    uvicorn.run("yfinance_gateway.app:app", host="127.0.0.1", port=5001)

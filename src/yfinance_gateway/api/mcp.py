@@ -136,9 +136,4 @@ async def search_news_by_ticker(
     return await run_in_threadpool(_search_news_by_ticker, ticker.upper(), limit=limit, store=store)
 
 
-def main() -> None:
-    server.run(transport="stdio")
-
-
-if __name__ == "__main__":
-    main()
+mcp_app = server.streamable_http_app(streamable_http_path="/")

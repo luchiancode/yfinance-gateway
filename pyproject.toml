@@ -1,5 +1,5 @@
 [project]
-name = "yfinance-rest-mcp"
+name = "yfinance-gateway"
 version = "0.1.0"
 description = "An HTTP API for accessing finance data through yfinance"
 readme = "README.md"
@@ -19,11 +19,7 @@ dependencies = [
 ]
 
 [project.scripts]
-yfinance-rest = "yfinance_rest_mcp.app:main"
-yfinance-mcp = "yfinance_rest_mcp.api.mcp:main"
-
-[tool.fastapi]
-entrypoint = "yfinance_rest_mcp.app:app"
+yfinance-gateway = "yfinance_gateway.app:main"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
