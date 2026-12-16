@@ -3,8 +3,8 @@ services:
     image: pgvector/pgvector:pg17
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-yfinance_port}
-      POSTGRES_USER: ${POSTGRES_USER:-yfinance_port}
+      POSTGRES_DB: ${POSTGRES_DB:-yfinance_gateway}
+      POSTGRES_USER: ${POSTGRES_USER:-yfinance_gateway}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-1005}:5432"

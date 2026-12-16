@@ -1,50 +1,54 @@
-# yfinance-rest-and-mcp
+# yfinance-gateway
 
-A self-hosted REST and MCP service built on yfinance, so projects and AI tools in any language can access Yahoo Finance data and optionally persist what they retrieve.
+A self-hosted HTTP and MCP service built on yfinance, so projects and AI tools in any language can access Yahoo Finance data and optionally persist what they retrieve.
 
-## Run the REST API
+## Run
 
 ```bash
 uv sync
-uv run yfinance-rest
+uv run yfinance-gateway
 ```
 
-Settings are read from `.env` on startup. API documentation is available at `http://127.0.0.1:8000/docs`.
+Settings are read from `.env` on startup. The API listens on `127.0.0.1:5001`; documentation is at `http://127.0.0.1:5001/docs`.
 
-## Run the MCP server
+## MCP
+
+The same service logic is available over MCP in two ways.
+
+**Streamable HTTP**, served with the API at `http://127.0.0.1:5001/mcp`.
+
+**stdio**, launched by the MCP client; the API does not need to be running:
 
 ```bash
-uv run yfinance-mcp
+uv run yfinance-gateway mcp
 ```
-
-A stdio MCP server backed by the same service logic; the REST API does not need to be running.
 
 Example MCP client configuration:
 
 ```json
 {
   "mcpServers": {
-    "yfinance-rest-mcp": {
+    "yfinance-gateway": {
       "command": "uv",
-      "args": ["--directory", "/absolute/path/to/yfinance-rest-and-mcp", "run", "yfinance-mcp"],
+      "args": ["--directory", "/absolute/path/to/yfinance-gateway", "run", "yfinance-gateway", "mcp"],
       "env": { "PERSIST_DATA": "false" }
     }
   }
 }
 ```
 
-Replace `/absolute/path/to/yfinance-rest-and-mcp` with the project path, and point `command` at the absolute `uv` executable if the client cannot find `uv` on its `PATH`. Remove the `env` override to use the project `.env` settings instead.
+Replace `/absolute/path/to/yfinance-gateway` with the project path, and point `command` at the absolute `uv` executable if the client cannot find `uv` on its `PATH`. Remove the `env` override to use the project `.env` settings instead.
 
 ## PostgreSQL persistence
 
-Persistence is disabled by default. To enable it, set `PERSIST_DATA=true` and add a strong `POSTGRES_PASSWORD` to your existing `.env`. See `.env.example` for connection settings; the default database and user are both `yfinance_port`.
+Persistence is disabled by default. To enable it, set `PERSIST_DATA=true` and add a `POSTGRES_PASSWORD` to your existing `.env`. See `.env.example` for connection settings.
 
 ```bash
 docker compose up -d --wait db
-uv run yfinance-rest
+uv run yfinance-gateway
 ```
 
-Tables are created automatically on startup. Instrument records are updated by symbol, while each ticker-info fetch adds a price snapshot with its source time and recording time. Only requested data is stored; responses still come from yfinance, not from the database.
+Tables are created automatically on startup.
 
 `PERSIST_DATA=false` runs without a database. The local PostgreSQL container is bound to localhost and uses a persistent Docker volume. Do not commit `.env` or remove the database volume unless you intend to lose its data. Restart the service after changing settings.
 

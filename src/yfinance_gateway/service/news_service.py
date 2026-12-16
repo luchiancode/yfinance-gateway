@@ -31,6 +31,7 @@ def search_news_by_ticker(
 
     if store is not None:
         save_articles(store, articles)
+
     return articles
 
 

@@ -1,4 +1,5 @@
 import logging
+import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -10,7 +11,7 @@ from yfinance.exceptions import YFRateLimitError
 
 from .api.fundamentals_api import router as fundamentals_router
 from .api.handlers import persistence_error_handler, rate_limit_handler, upstream_error_handler
-from .api.mcp import mcp_app, server as mcp_server
+from .api.mcp import mcp_app, run_stdio, server as mcp_server
 from .api.news_api import router as news_router
 from .db.storage import create_store
 
@@ -43,4 +44,10 @@ app.add_exception_handler(Exception, upstream_error_handler)
 
 
 def main() -> None:
+    args = sys.argv[1:]
+    if args == ["mcp"]:
+        run_stdio()
+        return
+    if args:
+        raise SystemExit("usage: yfinance-gateway [mcp]")
     uvicorn.run("yfinance_gateway.app:app", host="127.0.0.1", port=5001)

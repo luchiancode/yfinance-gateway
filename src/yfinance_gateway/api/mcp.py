@@ -38,7 +38,7 @@ async def lifespan(_server: MCPServer) -> AsyncIterator[MCPState]:
             await run_in_threadpool(store.close)
 
 
-server = MCPServer("yfinance-rest-mcp", lifespan=lifespan)
+server = MCPServer("yfinance-gateway", lifespan=lifespan)
 
 
 def handle_errors[**P, R](tool: Callable[P, Awaitable[R]]) -> Callable[P, Awaitable[R]]:
@@ -137,3 +137,7 @@ async def search_news_by_ticker(
 
 
 mcp_app = server.streamable_http_app(streamable_http_path="/")
+
+
+def run_stdio() -> None:
+    server.run(transport="stdio")

@@ -33,11 +33,11 @@ def create_store() -> PostgresStore | None:
     
     url = URL.create(
         "postgresql+psycopg",
-        username=os.getenv("POSTGRES_USER", "yfinance_port"),
+        username=os.getenv("POSTGRES_USER", "yfinance_gateway"),
         password=password,
         host=os.getenv("POSTGRES_HOST", "127.0.0.1"),
         port=int(os.getenv("POSTGRES_PORT", "1005")),
-        database=os.getenv("POSTGRES_DB", "yfinance_port"),
+        database=os.getenv("POSTGRES_DB", "yfinance_gateway"),
     )
 
     engine = create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 5})
