@@ -9,6 +9,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 from yfinance.exceptions import YFRateLimitError
 
+from prometheus_fastapi_instrumentator import Instrumentator
+
 from .api.fundamentals_api import router as fundamentals_router
 from .api.handlers import persistence_error_handler, rate_limit_handler, upstream_error_handler
 from .api.mcp import mcp_app, run_stdio, server as mcp_server
@@ -42,6 +44,7 @@ app.add_exception_handler(YFRateLimitError, rate_limit_handler)
 app.add_exception_handler(SQLAlchemyError, persistence_error_handler)
 app.add_exception_handler(Exception, upstream_error_handler)
 
+Instrumentator(excluded_handlers=["/metrics"]).instrument(app).expose(app, include_in_schema=False)
 
 def main() -> None:
     args = sys.argv[1:]
