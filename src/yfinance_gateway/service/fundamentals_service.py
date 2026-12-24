@@ -1,9 +1,11 @@
 from datetime import UTC, datetime, timedelta
 
-from ..api.models.fundamentals_models import InstrumentClass, InstrumentPage, Quote, Ratios
-from ..db.fundamentals_repository import save_instruments, save_quote, save_ratio
+from ..api.models.fundamentals_models import Candle, InstrumentClass, InstrumentPage, Quote, Ratios
+from ..api.validation import Interval, Period
+from ..db.fundamentals_repository import save_instruments, save_ohlcv, save_quote, save_ratio
 from ..db.storage import PostgresStore
 from ..sources.instrument_source import InstrumentSource
+from ..sources.ohlcv_source import OhlcvSource
 from ..sources.quote_source import QuoteSource, TickerNotFoundError
 from ..sources.ratios_source import RatiosSource
 from ..sources.source import Source
@@ -12,6 +14,7 @@ __all__ = [
     "SNAPSHOT_TTL",
     "TickerNotFoundError",
     "get_instruments",
+    "get_ohlcv",
     "get_quote",
     "get_quotes",
     "get_ratios",
@@ -75,5 +78,23 @@ def get_ratios(
 
     if store is not None:
         save_ratio(store, result)
+
+    return result
+
+
+def get_ohlcv(
+    ticker: str, period: Period, interval: Interval, store: PostgresStore | None = None,
+) -> list[Candle]:
+    now = datetime.now(UTC)
+    source: Source[list[Candle]] = OhlcvSource(ticker, period, interval, store, since=now - SNAPSHOT_TTL)
+    result = source.get_from_db()
+
+    if result is not None:
+        return result
+
+    result = source.get_from_yfinance()
+
+    if store is not None:
+        save_ohlcv(store, ticker, period, interval, result)
 
     return result

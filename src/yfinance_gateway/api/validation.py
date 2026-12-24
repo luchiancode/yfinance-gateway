@@ -1,5 +1,6 @@
-from typing import Annotated, TypeVar
+from typing import Annotated, Literal, TypeVar, get_args
 
+from fastapi import HTTPException
 from pydantic import Field, StringConstraints
 
 T = TypeVar("T")
@@ -7,6 +8,27 @@ T = TypeVar("T")
 Ticker = Annotated[str, StringConstraints(
     strip_whitespace=True, min_length=1, max_length=500, pattern=r"^[A-Za-z0-9.^=_&+-]+$",
 )]
+
+# shortest to longest, validate_range relies on the order
+Period = Literal["1d", "5d", "1mo", "3mo", "6mo", "ytd", "1y", "2y", "5y", "10y", "max"]
+
+Interval = Literal["1m", "2m", "5m", "15m", "30m", "60m", "90m", "1h", "1d", "5d", "1wk", "1mo", "3mo"]
+
+MAX_INTRADAY_PERIOD: dict[Interval, Period] = {
+    "1m": "5d",
+    "2m": "1mo", "5m": "1mo", "15m": "1mo", "30m": "1mo", "90m": "1mo",
+    "60m": "1y", "1h": "1y",
+}
+
+
+def validate_range(period: Period, interval: Interval) -> None:
+    periods = get_args(Period)
+    max_period = MAX_INTRADAY_PERIOD.get(interval)
+
+    if max_period and period != "max" and periods.index(period) > periods.index(max_period):
+        raise HTTPException(
+            status_code=422, detail=f"Interval {interval} supports a period of at most {max_period}.",
+        )
 
 
 def int_range(ge: int | None = 1, le: int | None = 100) -> type[int]:

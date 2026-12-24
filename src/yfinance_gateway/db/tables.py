@@ -74,6 +74,19 @@ class RatioSnapshot(SQLModel, table=True):
     )
 
 
+class OhlcvSnapshot(SQLModel, table=True):
+    __tablename__ = "ohlcv_snapshots"
+
+    id: int | None = Field(default=None, primary_key=True)
+    symbol: str = Field(index=True)
+    period: str
+    interval: str
+    candles: list[dict] = Field(default_factory=list, sa_type=JSONB)
+    recorded_at: datetime = Field(
+        default_factory=lambda: datetime.now(UTC), sa_type=DateTime(timezone=True),
+    )
+
+
 class NewsArticle(SQLModel, table=True):
     __tablename__ = "news_articles"
 

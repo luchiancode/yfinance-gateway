@@ -5,9 +5,9 @@ from sqlalchemy import func
 from sqlalchemy.dialects.postgresql import insert
 from sqlmodel import Session, select
 
-from ..api.models.fundamentals_models import Instrument, Quote, Ratios
+from ..api.models.fundamentals_models import Candle, Instrument, Quote, Ratios
 from .storage import PostgresStore
-from .tables import Instrument as InstrumentTable, QuoteSnapshot, RatioSnapshot
+from .tables import Instrument as InstrumentTable, OhlcvSnapshot, QuoteSnapshot, RatioSnapshot
 
 
 def save_instruments(store: PostgresStore, items: Iterable[Instrument]) -> None:
@@ -81,4 +81,34 @@ def get_ratio(store: PostgresStore, ticker: str, since: datetime) -> RatioSnapsh
 def save_ratio(store: PostgresStore, record: Ratios) -> None:
     with Session(store.engine) as session:
         session.add(RatioSnapshot(**record.model_dump()))
+        session.commit()
+
+
+def get_ohlcv(
+    store: PostgresStore, ticker: str, period: str, interval: str, since: datetime,
+) -> OhlcvSnapshot | None:
+    with Session(store.engine) as session:
+        return session.exec(
+            select(OhlcvSnapshot)
+            .where(
+                OhlcvSnapshot.symbol == ticker,
+                OhlcvSnapshot.period == period,
+                OhlcvSnapshot.interval == interval,
+                OhlcvSnapshot.recorded_at >= since,
+            )
+            .order_by(OhlcvSnapshot.id.desc())
+            .limit(1)
+        ).first()
+
+
+def save_ohlcv(
+    store: PostgresStore, ticker: str, period: str, interval: str, candles: list[Candle],
+) -> None:
+    with Session(store.engine) as session:
+        session.add(OhlcvSnapshot(
+            symbol=ticker,
+            period=period,
+            interval=interval,
+            candles=[candle.model_dump(mode="json") for candle in candles],
+        ))
         session.commit()

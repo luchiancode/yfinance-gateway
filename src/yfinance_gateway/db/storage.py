@@ -5,7 +5,7 @@ from sqlalchemy import Engine, URL
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import SQLModel, create_engine
 
-from .tables import Instrument, NewsArticle, QuoteSnapshot, RatioSnapshot
+from .tables import Instrument, NewsArticle, OhlcvSnapshot, QuoteSnapshot, RatioSnapshot
 
 
 class PostgresStore:
@@ -49,6 +49,7 @@ def create_store() -> PostgresStore | None:
                 Instrument.__table__,
                 QuoteSnapshot.__table__,
                 RatioSnapshot.__table__,
+                OhlcvSnapshot.__table__,
                 NewsArticle.__table__,
             ],
         )

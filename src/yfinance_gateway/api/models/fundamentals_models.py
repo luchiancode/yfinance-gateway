@@ -77,3 +77,14 @@ class Ratios(BaseModel):
     return_on_assets: float | None = Field(default=None, alias="returnOnAssets")
     return_on_equity: float | None = Field(default=None, alias="returnOnEquity")
 
+
+class Candle(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    timestamp: datetime = Field(description="UTC bar start time.")
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: int | None = None
+
