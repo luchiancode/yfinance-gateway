@@ -53,4 +53,5 @@ def main() -> None:
         return
     if args:
         raise SystemExit("usage: yfinance-gateway [mcp]")
-    uvicorn.run("yfinance_gateway.app:app", host="127.0.0.1", port=5001)
+
+    uvicorn.run("yfinance_gateway.app:app", host="127.0.0.1", port=5001, http="h11")

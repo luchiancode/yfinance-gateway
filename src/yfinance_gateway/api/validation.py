@@ -12,12 +12,12 @@ Ticker = Annotated[str, StringConstraints(
 # shortest to longest, validate_range relies on the order
 Period = Literal["1d", "5d", "1mo", "3mo", "6mo", "ytd", "1y", "2y", "5y", "10y", "max"]
 
-Interval = Literal["1m", "2m", "5m", "15m", "30m", "60m", "90m", "1h", "1d", "5d", "1wk", "1mo", "3mo"]
+Interval = Literal["1m", "2m", "5m", "15m", "30m", "60m", "90m", "1h", "4h", "1d", "5d", "1wk", "1mo", "3mo"]
 
-MAX_INTRADAY_PERIOD: dict[Interval, Period] = {
+MAX_INTRADAY_PERIOD = {
     "1m": "5d",
     "2m": "1mo", "5m": "1mo", "15m": "1mo", "30m": "1mo", "90m": "1mo",
-    "60m": "1y", "1h": "1y",
+    "60m": "2y", "1h": "2y", "4h": "2y"
 }
 
 
@@ -25,7 +25,7 @@ def validate_range(period: Period, interval: Interval) -> None:
     periods = get_args(Period)
     max_period = MAX_INTRADAY_PERIOD.get(interval)
 
-    if max_period and period != "max" and periods.index(period) > periods.index(max_period):
+    if max_period and periods.index(period) > periods.index(max_period):
         raise HTTPException(
             status_code=422, detail=f"Interval {interval} supports a period of at most {max_period}.",
         )
