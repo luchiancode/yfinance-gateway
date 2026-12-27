@@ -22,13 +22,15 @@ class OhlcvSource(Source[list[Candle]]):
         self.since = since
 
     def get_from_yfinance(self) -> list[Candle]:
-        history = yf.Ticker(self.ticker).history(period=self.period, interval=self.interval, actions=False)
-
-        if not history.empty:
-            history = history.dropna(subset=["Open", "High", "Low", "Close"])
+        try:
+            history = yf.Ticker(self.ticker).history(period=self.period, interval=self.interval, actions=False)
+        except KeyError:
+            return []
 
         if history.empty:
-            raise RuntimeError(f"No candles returned for {self.ticker}.")
+            return []
+
+        history = history.dropna(subset=["Open", "High", "Low", "Close"])
 
         return [
             Candle(
