@@ -5,7 +5,6 @@ import yfinance as yf
 from ..api.models.fundamentals_models import Ratios
 from ..db.fundamentals_repository import get_ratio
 from ..db.storage import PostgresStore
-from .quote_source import TickerNotFoundError
 from .source import Source
 
 
@@ -21,10 +20,10 @@ class RatiosSource(Source[Ratios]):
 
 
     def get_from_yfinance(self) -> Ratios:
-        info = yf.Ticker(self.ticker).info
-
-        if not info or not info.get("symbol"):
-            raise TickerNotFoundError(self.ticker)
+        try:
+            info = yf.Ticker(self.ticker).info
+        except Exception:
+            return Ratios(symbol=self.ticker)
 
         return Ratios.model_validate({**info, "symbol": self.ticker})
 

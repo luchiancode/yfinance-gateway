@@ -8,10 +8,6 @@ from ..db.storage import PostgresStore
 from .source import Source
 
 
-class TickerNotFoundError(LookupError):
-    pass
-
-
 class QuoteSource(Source[Quote]):
     def __init__(
         self,
@@ -34,10 +30,10 @@ class QuoteSource(Source[Quote]):
         return Quote(**row.model_dump(exclude={"id", "recorded_at"}))
 
     def get_from_yfinance(self) -> Quote:
-        info = yf.Ticker(self.ticker).info
-
-        if not info or not info.get("symbol"):
-            raise TickerNotFoundError(self.ticker)
+        try:
+            info = yf.Ticker(self.ticker).info
+        except Exception:
+            return Quote(symbol=self.ticker)
 
         price = info.get("regularMarketPrice") or info.get("currentPrice")
         price_timestamp = info.get("regularMarketTime") if price is not None else None

@@ -33,12 +33,14 @@ def save_instruments(store: PostgresStore, items: Iterable[Instrument]) -> None:
 
 
 def get_instruments_page(
-    store: PostgresStore, asset_class: str, offset: int, limit: int,
+    store: PostgresStore, asset_class: str, exchanges: list[str], offset: int, limit: int,
 ) -> tuple[list[InstrumentTable], int]:
+    filters = (InstrumentTable.asset_class == asset_class, InstrumentTable.exchange.in_(exchanges))
+
     with Session(store.engine) as session:
         rows = session.exec(
             select(InstrumentTable)
-            .where(InstrumentTable.asset_class == asset_class)
+            .where(*filters)
             .order_by(InstrumentTable.size.desc().nullslast(), InstrumentTable.symbol)
             .offset(offset)
             .limit(limit)
@@ -46,7 +48,7 @@ def get_instruments_page(
 
         total = session.exec(
             select(func.count()).select_from(InstrumentTable)
-            .where(InstrumentTable.asset_class == asset_class)
+            .where(*filters)
         ).one()
 
     return list(rows), total

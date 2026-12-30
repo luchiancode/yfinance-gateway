@@ -6,13 +6,12 @@ from ..db.fundamentals_repository import save_instruments, save_ohlcv, save_quot
 from ..db.storage import PostgresStore
 from ..sources.instrument_source import InstrumentSource
 from ..sources.ohlcv_source import OhlcvSource
-from ..sources.quote_source import QuoteSource, TickerNotFoundError
+from ..sources.quote_source import QuoteSource
 from ..sources.ratios_source import RatiosSource
 from ..sources.source import Source
 
 __all__ = [
     "SNAPSHOT_TTL",
-    "TickerNotFoundError",
     "get_instruments",
     "get_ohlcv",
     "get_quote",
@@ -24,10 +23,10 @@ SNAPSHOT_TTL = timedelta(minutes=2)
 
 
 def get_instruments(
-    asset_class: InstrumentClass, offset: int = 0, limit: int = 250,
+    asset_class: InstrumentClass, country: str, offset: int = 0, limit: int = 250,
     store: PostgresStore | None = None,
 ) -> InstrumentPage:
-    source: Source[InstrumentPage] = InstrumentSource(asset_class, offset, limit, store)
+    source: Source[InstrumentPage] = InstrumentSource(asset_class, country, offset, limit, store)
     page = source.get_from_db()
 
     if page is not None:

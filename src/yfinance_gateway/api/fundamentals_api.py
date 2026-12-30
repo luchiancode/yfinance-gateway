@@ -1,16 +1,15 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Body, HTTPException, Query
+from fastapi import APIRouter, Body, Query
 
 from .models.fundamentals_models import Candle, InstrumentClass, InstrumentPage, Quote, Ratios
 from ..service.fundamentals_service import (
-    TickerNotFoundError,
     get_instruments as _get_instruments,
     get_ohlcv as _get_ohlcv,
     get_quotes as _get_quotes,
     get_ratios as _get_ratios,
 )
-from .validation import Interval, Period, Ticker, int_range, list_of, validate_range
+from .validation import Country, Interval, Period, Ticker, int_range, list_of, validate_range
 from .deps import StoreDep
 
 router = APIRouter()
@@ -31,10 +30,7 @@ def get_quotes(
     store: StoreDep,
 ) -> dict[str, Quote]:
     ticker_list = list(dict.fromkeys(ticker.upper() for ticker in tickers))
-    try:
-        return _get_quotes(ticker_list, store)
-    except TickerNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=f"No data found for ticker {exc}.") from exc
+    return _get_quotes(ticker_list, store)
 
 
 @router.get(
@@ -43,10 +39,7 @@ def get_quotes(
     description="Returns valuation, liquidity, leverage and profitability ratios for a ticker.",
 )
 def get_ratios(ticker: Ticker, store: StoreDep) -> Ratios:
-    try:
-        return _get_ratios(ticker.upper(), store)
-    except TickerNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=f"No data found for ticker {exc}.") from exc
+    return _get_ratios(ticker.upper(), store)
 
 
 @router.get(
@@ -68,7 +61,7 @@ def get_ohlcv(
     "/instruments",
     summary="List instruments for database seeding",
     description=(
-        "Paginate stocks, ETFs and mutual funds across yfinance-supported exchanges. "
+        "Paginate stocks, ETFs and mutual funds listed by country. "
         "Ordered by size descending: market cap for stocks, net assets for funds. "
     ),
 )
@@ -77,7 +70,8 @@ def get_instruments(
     asset_class: Annotated[
         InstrumentClass, Query(alias="assetClass", description="Instrument type"),
     ] = InstrumentClass.EQUITY,
+    country: Annotated[Country, Query(description="Country code,  us, de, jp etc")] = "us",
     offset: Annotated[int_range(ge=0, le=None), Query(description="Result offset; follow nextOffset")] = 0,
     limit: Annotated[int_range(le=250), Query(description="Maximum number of results")] = 250,
 ) -> InstrumentPage:
-    return _get_instruments(asset_class, offset=offset, limit=limit, store=store)
+    return _get_instruments(asset_class, country, offset=offset, limit=limit, store=store)

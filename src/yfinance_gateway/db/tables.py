@@ -14,6 +14,7 @@ class Instrument(SQLModel, table=True):
     aliases: list[str] = Field(default_factory=list, sa_type=JSONB)
     exchange: str | None = None
     currency: str | None = None
+    report_currency: str | None = None
     size: float | None = None
     updated_at: datetime = Field(
         default_factory=lambda: datetime.now(UTC), sa_type=DateTime(timezone=True),

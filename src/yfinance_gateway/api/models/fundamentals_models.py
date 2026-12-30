@@ -17,6 +17,9 @@ class Instrument(BaseModel):
     aliases: list[str] = Field(default_factory=list)
     exchange: str | None = Field(default=None, description="Exchange identifier, not a MIC code.")
     currency: str | None = Field(default=None, description="Currency or price-unit code.")
+    report_currency: str | None = Field(
+        default=None, alias="reportCurrency", description="Currency the company reports in.",
+    )
     size: float | None = Field(default=None, exclude=True)
 
 

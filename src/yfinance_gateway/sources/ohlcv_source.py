@@ -24,7 +24,7 @@ class OhlcvSource(Source[list[Candle]]):
     def get_from_yfinance(self) -> list[Candle]:
         try:
             history = yf.Ticker(self.ticker).history(period=self.period, interval=self.interval, actions=False)
-        except KeyError:
+        except Exception:
             return []
 
         if history.empty:

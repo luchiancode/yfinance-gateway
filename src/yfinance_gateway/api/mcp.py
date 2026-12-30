@@ -13,7 +13,7 @@ from yfinance.exceptions import YFRateLimitError
 
 from .models.fundamentals_models import Quote
 from .models.news_models import Article
-from ..service.fundamentals_service import TickerNotFoundError, get_quotes as _get_quotes
+from ..service.fundamentals_service import get_quotes as _get_quotes
 from ..service.news_service import (
     search_news_by_ticker as _search_news_by_ticker,
     search_news as _search_news,
@@ -76,10 +76,7 @@ async def get_quotes(
 ) -> dict[str, Quote]:
     ticker_list = list(dict.fromkeys(ticker.upper() for ticker in tickers))
     store = ctx.request_context.lifespan_context.store
-    try:
-        return await run_in_threadpool(_get_quotes, ticker_list, store)
-    except TickerNotFoundError as exc:
-        raise ToolError(f"No data found for ticker {exc}.") from exc
+    return await run_in_threadpool(_get_quotes, ticker_list, store)
 
 
 @server.tool(

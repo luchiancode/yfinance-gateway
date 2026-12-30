@@ -2,12 +2,15 @@ from typing import Annotated, Literal, TypeVar, get_args
 
 from fastapi import HTTPException
 from pydantic import Field, StringConstraints
+from yfinance.const import EQUITY_SCREENER_EQ_MAP
 
 T = TypeVar("T")
 
 Ticker = Annotated[str, StringConstraints(
     strip_whitespace=True, min_length=1, max_length=500, pattern=r"^[A-Za-z0-9.^=_&+-]+$",
 )]
+
+Country = Literal[*EQUITY_SCREENER_EQ_MAP["exchange"]]
 
 # shortest to longest, validate_range relies on the order
 Period = Literal["1d", "5d", "1mo", "3mo", "6mo", "ytd", "1y", "2y", "5y", "10y", "max"]
